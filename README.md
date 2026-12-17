@@ -1,5 +1,7 @@
 # apate — 文件格式伪装工具（离线静态版）
 
+> **在线使用**：https://qes001.github.io/apate/
+
 纯前端、离线运行的文件格式伪装与还原工具。所有处理都在本地浏览器中完成，文件不会上传到任何服务器。
 
 ## 项目简介
@@ -47,10 +49,6 @@
 | `apate.js` | 核心逻辑与交互 |
 | `mask_data.js` | 内置 mask.mp4 的 Base64 数据 |
 | `jpg_mask_data.js` | 内置 JPG 面具的 Base64 数据 |
-
-## 在线使用
-
-GitHub Pages：https://qes001.github.io/apate/
 
 ## 免责声明
 
