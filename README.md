@@ -50,7 +50,7 @@
 
 ## 在线使用
 
-GitHub Pages：待部署后补充。
+GitHub Pages：https://qes001.github.io/apate/
 
 ## 免责声明
 
