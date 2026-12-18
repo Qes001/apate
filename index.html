@@ -577,43 +577,8 @@
   <p>原版下载：<a href="https://github.com/rippod/apate/releases" target="_blank">Github</a> | <a href="https://wwve.lanzoup.com/iEaSU0ymznza" target="_blank">国内蓝奏云</a></p>
 </footer>
 
-<script>
-  // 在线访问时优先从 jsDelivr CDN 加载静态资源以加速国内访问；
-  // 本地直接打开（file://）时使用同目录文件，保持离线可用。
-  (function () {
-    var useCDN = location.protocol !== 'file:';
-    var cdnBase = 'https://cdn.jsdelivr.net/gh/Qes001/apate@main/';
-    var files = ['mask_data.js', 'jpg_mask_data.js', 'apate.js'];
-    var index = 0;
-
-    function next() {
-      if (index >= files.length) return;
-      var name = files[index];
-      var finished = false;
-
-      function done() {
-        if (finished) return;
-        finished = true;
-        index++;
-        next();
-      }
-
-      var script = document.createElement('script');
-      script.src = (useCDN ? cdnBase : '') + name;
-      script.onload = done;
-      script.onerror = function () {
-        if (!useCDN) { done(); return; }
-        var local = document.createElement('script');
-        local.src = name;
-        local.onload = done;
-        local.onerror = done;
-        document.head.appendChild(local);
-      };
-      document.head.appendChild(script);
-    }
-
-    next();
-  })();
-</script>
+<script src="mask_data.js"></script>
+<script src="jpg_mask_data.js"></script>
+<script src="apate.js"></script>
 </body>
 </html>
