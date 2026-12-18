@@ -577,8 +577,35 @@
   <p>原版下载：<a href="https://github.com/rippod/apate/releases" target="_blank">Github</a> | <a href="https://wwve.lanzoup.com/iEaSU0ymznza" target="_blank">国内蓝奏云</a></p>
 </footer>
 
-<script src="mask_data.js"></script>
-<script src="jpg_mask_data.js"></script>
-<script src="apate.js"></script>
+<script>
+/*
+ * 静态资源优先从 jsDelivr CDN 加载（国内加速），失败时回退到 GitHub Pages 本地文件。
+ * 使用 tag @v1.0.0 固定版本，规避 jsDelivr 默认 7 天缓存导致的更新不及时问题。
+ * 按顺序加载以保证依赖关系：mask_data.js -> jpg_mask_data.js -> apate.js
+ */
+(function () {
+  var CDN = 'https://cdn.jsdelivr.net/gh/Qes001/apate@v1.0.0/';
+  var files = ['mask_data.js', 'jpg_mask_data.js', 'apate.js'];
+  var i = 0;
+
+  function loadNext() {
+    if (i >= files.length) return;
+    var name = files[i++];
+    var s = document.createElement('script');
+    s.src = CDN + name;
+    s.onload = loadNext;
+    s.onerror = function () {
+      var local = document.createElement('script');
+      local.src = name;
+      local.onload = loadNext;
+      local.onerror = loadNext;
+      document.head.appendChild(local);
+    };
+    document.head.appendChild(s);
+  }
+
+  loadNext();
+})();
+</script>
 </body>
 </html>

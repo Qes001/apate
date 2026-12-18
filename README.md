@@ -4,6 +4,8 @@
 
 纯前端、离线运行的文件格式伪装与还原工具。所有处理都在本地浏览器中完成，文件不会上传到任何服务器。
 
+> **访问加速**：JS 静态资源（如内置的 `mask_data.js`）通过 [jsDelivr](https://www.jsdelivr.com/) CDN 加载，提升国内访问速度；CDN 不可用时自动回退到 GitHub Pages 本地文件。
+
 ## 项目简介
 
 本项目根据 [rippod/apate](https://github.com/rippod/apate)（GPL v3）改造而来，将其核心逻辑用 JavaScript 重写为静态网页版本。无需安装、无需联网，打开浏览器即可使用。
