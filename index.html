@@ -579,32 +579,72 @@
 
 <script>
 /*
- * 静态资源优先从 jsDelivr CDN 加载（国内加速），失败时回退到 GitHub Pages 本地文件。
- * 使用 tag @v1.0.0 固定版本，规避 jsDelivr 默认 7 天缓存导致的更新不及时问题。
+ * 静态资源多级回退加载（国内加速 + 容错）：
+ *   1. cdn.jsdmirror.com —— jsDelivr 国内镜像，实测最快（主源）
+ *   2. fastly.jsdelivr.net —— jsDelivr 官方 Fastly 节点（备源）
+ *   3. 本地同目录文件 —— 即 GitHub Pages 自带资源（最后兜底）
+ *
+ * 使用 tag @v1.0.0 固定版本，规避 jsDelivr 默认 7 天缓存导致的更新不及时问题；
+ * 每个源都带超时，超时/失败立即切换下一个源，避免慢线路把页面卡死。
  * 按顺序加载以保证依赖关系：mask_data.js -> jpg_mask_data.js -> apate.js
  */
 (function () {
-  var CDN = 'https://cdn.jsdelivr.net/gh/Qes001/apate@v1.0.0/';
-  var files = ['mask_data.js', 'jpg_mask_data.js', 'apate.js'];
-  var i = 0;
+  var VERSION = 'v1.0.0';
+  var FILES = ['mask_data.js', 'jpg_mask_data.js', 'apate.js'];
+  var SOURCES = [
+    { base: 'https://cdn.jsdmirror.com/gh/Qes001/apate@' + VERSION + '/', timeout: 15000 },
+    { base: 'https://fastly.jsdelivr.net/gh/Qes001/apate@' + VERSION + '/', timeout: 20000 },
+    { base: '', timeout: 20000 }
+  ];
 
-  function loadNext() {
-    if (i >= files.length) return;
-    var name = files[i++];
+  var preferred = 0;
+  var fileIndex = 0;
+
+  function nextFile() {
+    if (fileIndex >= FILES.length) return;
+    var name = FILES[fileIndex++];
+    attempt(name, preferred);
+  }
+
+  function attempt(name, si) {
+    if (si >= SOURCES.length) {
+      // 所有源都失败，跳过该文件，避免整页永久卡住
+      nextFile();
+      return;
+    }
+    var src = SOURCES[si];
     var s = document.createElement('script');
-    s.src = CDN + name;
-    s.onload = loadNext;
-    s.onerror = function () {
-      var local = document.createElement('script');
-      local.src = name;
-      local.onload = loadNext;
-      local.onerror = loadNext;
-      document.head.appendChild(local);
+    var settled = false;
+    var timer = setTimeout(function () { fail(); }, src.timeout);
+
+    function cleanup() {
+      clearTimeout(timer);
+      s.onload = null;
+      s.onerror = null;
+    }
+
+    function fail() {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (s.parentNode) s.parentNode.removeChild(s);
+      attempt(name, si + 1);
+    }
+
+    s.onload = function () {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      preferred = si; // 记住可用源，后续文件优先走它
+      nextFile();
     };
+    s.onerror = fail;
+
+    s.src = src.base ? (src.base + name) : name;
     document.head.appendChild(s);
   }
 
-  loadNext();
+  nextFile();
 })();
 </script>
 </body>

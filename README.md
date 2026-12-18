@@ -4,7 +4,7 @@
 
 纯前端、离线运行的文件格式伪装与还原工具。所有处理都在本地浏览器中完成，文件不会上传到任何服务器。
 
-> **访问加速**：JS 静态资源（如内置的 `mask_data.js`）通过 [jsDelivr](https://www.jsdelivr.com/) CDN 加载，提升国内访问速度；CDN 不可用时自动回退到 GitHub Pages 本地文件。
+> **访问加速**：JS 静态资源（如内置的 `mask_data.js`）按「`cdn.jsdmirror.com`（jsDelivr 国内镜像）→ `fastly.jsdelivr.net` → GitHub Pages 本地文件」多级回退加载，并带超时自动切换，提升国内访问速度。
 
 ## 项目简介
 
